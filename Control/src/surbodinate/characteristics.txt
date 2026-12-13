@@ -1,0 +1,40 @@
+// service UUIDs
+uint16_t pulse_oximeter_service = 0x1822;
+uint16_t health_thermometer = 0x1809;
+uint16_t heart_rate_service = 0x180D;
+uint16_t battery_service = 0x180F;
+uint16_t current_time_service = 0x1805;
+
+struct pulse_oximeter_characteristics
+{
+  // spot-check or continous (mandatory)
+  uint16_t spot_check_measurement = 0x2A5E;      // Indicate
+  uint16_t continous_measurement = 0x2A5F;       // Notify
+  uint16_t features = 0x2A60;                    // Read, indicate (option)
+  uint16_t record_access_control_point = 0x2A52; // Write,indicate (spot-check)
+};
+
+struct heart_rate_characteristics
+{
+  uint16_t heart_rate_measurement = 0x2A37; // Notify
+  uint16_t body_sensor_location = 0x2A38;   // Read
+};
+
+struct health_thermometer_characteristics
+{
+  uint16_t temperature_measurement = 0x2A1C; // indicate
+  uint16_t temperature_type = 0x2A1D;        // read
+  uint16_t measurement_interval = 0x2A21;    // read,indicate,write
+};
+
+struct battery_service_characteristic
+{
+  uint16_t battery_level = 0x2A19; // read,notify
+};
+
+struct current_time_characteristics
+{
+  uint16_t current_time = 0x2A2B;              // read,notify
+  uint16_t locat_time_information = 0x2A0F;    // read
+  uint16_t referece_time_information = 0x2A14; // read
+}
