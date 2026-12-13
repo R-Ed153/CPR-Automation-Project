@@ -8,4 +8,10 @@ struct BLE_characteristics
     uint32_t NIMBLE_PROPERTY;
 };
 
+class Server_Callbacks : public NimBLEServerCallbacks
+{
+    void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override;
+    void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override;
+};
+
 NimBLECharacteristic *create_characteristic(NimBLEService *p_service, const BLE_characteristics &p_characteristic_struct);

@@ -19,7 +19,7 @@ void setup()
 
   // start the server
   NimBLEServer *pServer = NimBLEDevice::createServer();
-  // pServer->setCallbacks(new Server_Callbacks);
+  pServer->setCallbacks(new Server_Callbacks);
 
   // create the server and services
   // NimBLEService *pbody_vitals_service = pServer->createService(BODY_VITALS_SERVICE_UUID);

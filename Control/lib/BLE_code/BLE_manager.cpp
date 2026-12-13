@@ -14,21 +14,18 @@ BLE_characteristics measure_interval{0x2A21, NIMBLE_PROPERTY::INDICATE | NIMBLE_
 
 BLE_characteristics battery_level(0x2A19, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
 
-class Server_Callbacks : public NimBLEServerCallbacks
+void Server_Callbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo)
 {
-    void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override
-    {
-        device_connected = true;
-        Serial.println("BLE Client Connected");
-    }
+    device_connected = true;
+    Serial.println("BLE Client Connected");
+}
 
-    void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override
-    {
-        device_connected = false;
-        Serial.println("BLE Client Disconnected");
-        NimBLEDevice::startAdvertising();
-    }
-};
+void Server_Callbacks::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason)
+{
+    device_connected = false;
+    Serial.println("BLE Client Disconnected");
+    NimBLEDevice::startAdvertising();
+}
 
 NimBLECharacteristic *create_characteristic(NimBLEService *p_service, const BLE_characteristics &p_characteristic_struct)
 {
