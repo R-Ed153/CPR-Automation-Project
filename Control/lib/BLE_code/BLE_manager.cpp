@@ -2,18 +2,7 @@
 #include <NimBLEDevice.h>
 #include "BLE_manager.h"
 
-bool device_connected = false;
-
-// heart-rate
-BLE_characteristics heart_rate_measurement{0x2A37, NIMBLE_PROPERTY::NOTIFY};
-BLE_characteristics body_sensor_location{0x2A38, NIMBLE_PROPERTY::READ};
-// body-temp
-BLE_characteristics temp_measurement{0x2A1C, NIMBLE_PROPERTY::INDICATE};
-BLE_characteristics temp_type{0x2A1D, NIMBLE_PROPERTY::READ};
-BLE_characteristics measure_interval{0x2A21, NIMBLE_PROPERTY::INDICATE | NIMBLE_PROPERTY::WRITE};
-
-BLE_characteristics battery_level(0x2A19, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
-
+// Server_Callbacks functions
 void Server_Callbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo)
 {
     device_connected = true;
@@ -27,8 +16,29 @@ void Server_Callbacks::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connI
     NimBLEDevice::startAdvertising();
 }
 
-NimBLECharacteristic *create_characteristic(NimBLEService *p_service, const BLE_characteristics &p_characteristic_struct)
+// BLE_Manager functions
+void BLE_Manager::initBLE_device(char *device_name, esp_power_level_t power_level)
 {
-    NimBLECharacteristic *p_result = p_service->createCharacteristic(p_characteristic_struct.UUID, p_characteristic_struct.NIMBLE_PROPERTY);
-    return p_result;
+    NimBLEDevice::init(device_name);
+    NimBLEDevice::setPower(power_level);
+}
+
+void BLE_Manager::create_server()
+{
+    // make sure only one pointer is made per device
+    if (pserver == nullptr)
+    {
+        pserver = NimBLEDevice::createServer();
+        pserver->setCallbacks(server_callbacks);
+    }
+}
+
+void BLE_Manager::register_characteristic(NimBLEService *pService, const std::array<struct BLE_characteristic, no_of_characteristics> &characteristics)
+{
+    /*for (int i = 0; i < no_of_characteristics; i++)
+    {
+        const BLE_characteristic &characteristic = characteristics[i];
+        pCharacteristics[i] = pService->createCharacteristic(
+            characteristic.UUID, characteristic.NIMBLE_PROPERTY);
+    }*/
 }
