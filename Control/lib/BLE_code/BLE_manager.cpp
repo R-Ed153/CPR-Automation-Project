@@ -2,6 +2,8 @@
 #include <NimBLEDevice.h>
 #include "BLE_manager.h"
 
+bool device_connected = false;
+
 // Server_Callbacks functions
 void Server_Callbacks::onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo)
 {
@@ -16,29 +18,44 @@ void Server_Callbacks::onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connI
     NimBLEDevice::startAdvertising();
 }
 
+struct BLE_characteristic
+{
+    uint16_t UUID;
+    uint32_t NIMBLE_PROPERTY;
+};
+
+extern const int no_of_characteristics;
+std::array<struct BLE_characteristic, no_of_characteristics> characteristics{{
+    {0x2A37, NIMBLE_PROPERTY::NOTIFY},                            // heart_rate_measurement
+    {0x2A38, NIMBLE_PROPERTY::READ},                              // body_sensor_location
+    {0x2A1C, NIMBLE_PROPERTY::INDICATE},                          // temp_measurement
+    {0x2A1D, NIMBLE_PROPERTY::READ},                              // temp_type
+    {0x2A21, NIMBLE_PROPERTY::INDICATE | NIMBLE_PROPERTY::WRITE}, // measure_interval
+    {0x2A19, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY},    // battery_level
+}};
+
+// BLE device functions
+BLE_Manager::BLE_Manager(char *device_name, esp_power_level_t power_level)
+    : device_name{device_name}, power_level{power_level}, pServer{nullptr}
+{
+    server_callbacks = new Server_Callbacks;
+};
+
+BLE_Manager::~BLE_Manager()
+{
+    delete server_callbacks;
+}
+
 // BLE_Manager functions
-void BLE_Manager::initBLE_device(char *device_name, esp_power_level_t power_level)
+void BLE_Manager::init_BLEDevice()
 {
     NimBLEDevice::init(device_name);
     NimBLEDevice::setPower(power_level);
+    create_BLEServer();
 }
 
-void BLE_Manager::create_server()
+void BLE_Manager::create_BLEServer()
 {
-    // make sure only one pointer is made per device
-    if (pserver == nullptr)
-    {
-        pserver = NimBLEDevice::createServer();
-        pserver->setCallbacks(server_callbacks);
-    }
-}
-
-void BLE_Manager::register_characteristic(NimBLEService *pService, const std::array<struct BLE_characteristic, no_of_characteristics> &characteristics)
-{
-    /*for (int i = 0; i < no_of_characteristics; i++)
-    {
-        const BLE_characteristic &characteristic = characteristics[i];
-        pCharacteristics[i] = pService->createCharacteristic(
-            characteristic.UUID, characteristic.NIMBLE_PROPERTY);
-    }*/
+    pServer = NimBLEDevice::createServer();
+    pServer->setCallbacks(new Server_Callbacks());
 }

@@ -1,30 +1,15 @@
 // external-libraries
 #include <Arduino.h>
-#include <Wire.h>
-#include <NimBLEDevice.h>
+#include <BLE_manager.h>
 // user-defined libraries
-// #include <BLE_manager.h>
 
 #define DEVICE_NAME "vitals_monitor"
-
+BLE_Manager slave_manager{DEVICE_NAME};
 void setup()
 {
   // put your setup code here, to run once:
   Serial.begin(115200);
   Serial.println("Initializing BLE on monitoring device");
-
-  // initialize the BLE protocol
-  /*NimBLEDevice::init(DEVICE_NAME);
-  NimBLEDevice::setPower(ESP_PWR_LVL_N3);
-
-  // start the server
-  NimBLEServer *pServer = NimBLEDevice::createServer();
-  pServer->setCallbacks(new Server_Callbacks);*/
-
-  // create the server and services
-  // NimBLEService *pbody_vitals_service = pServer->createService(BODY_VITALS_SERVICE_UUID);
-
-  // NimBLECharacteristic *pheart_rate_characteristic = create_characteristic(pbody_vitals_service, battery_level);
 }
 
 void loop()
