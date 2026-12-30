@@ -10,6 +10,14 @@ public:
     void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override;
 };
 
+class Characteristic_Callbacks : public NimBLECharacteristicCallbacks
+{
+public:
+    void onRead(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo) override;
+    void onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo) override;
+    void onStatus(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo, int code) override;
+};
+
 class BLE_Manager
 {
 private:
