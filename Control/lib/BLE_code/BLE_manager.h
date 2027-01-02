@@ -3,25 +3,32 @@
 
 const int no_of_characteristics = 6;
 
-class Server_Callbacks : public NimBLEServerCallbacks
+struct Characteristic_Struct
+{
+    NimBLECharacteristic *pCharacteristic;
+    uint16_t subscription_level;
+};
+
+class Slave_Server_Callbacks : public NimBLEServerCallbacks
 {
 public:
     void onConnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo) override;
     void onDisconnect(NimBLEServer *pServer, NimBLEConnInfo &connInfo, int reason) override;
 };
 
-class Characteristic_Callbacks : public NimBLECharacteristicCallbacks
+class Slave_Characteristic_Callbacks : public NimBLECharacteristicCallbacks
 {
 public:
     void onRead(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo) override;
     void onWrite(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo) override;
-    void onStatus(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo, int code) override;
+    void onSubscribe(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo, uint16_t subValue) override;
+    void onStatus(NimBLECharacteristic *pCharacteristic, int code) override;
 };
 
-class BLE_Manager
+class Slave_BLE_Manager
 {
 private:
-    Server_Callbacks *server_callbacks;
+    Slave_Server_Callbacks *server_callbacks;
     char *device_name;
 
     esp_power_level_t power_level;
@@ -30,12 +37,12 @@ private:
     NimBLEService *pService;
 
     NimBLEAdvertising *pAdvertising;
-    std::array<NimBLECharacteristic *, no_of_characteristics> pCharacteristics;
+    std::array<Characteristic_Struct, no_of_characteristics> pCharacteristics;
 
 public:
     // constructors and destructors
-    BLE_Manager(char *device_name, esp_power_level_t power_level = ESP_PWR_LVL_N0);
-    ~BLE_Manager();
+    Slave_BLE_Manager(char *device_name, esp_power_level_t power_level = ESP_PWR_LVL_N0);
+    ~Slave_BLE_Manager();
 
     // initilalization functions
     void init_BLEDevice();
@@ -48,4 +55,6 @@ public:
     // service initialization and connection
 
     // updating characteristic variables
+    void update_values();
+    void handle_notify_update(NimBLECharacteristic *pCharacteritic);
 };

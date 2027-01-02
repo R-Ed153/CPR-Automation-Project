@@ -5,7 +5,7 @@
 
 #define DEVICE_NAME "vitals_monitor"
 
-BLE_Manager slave_manager{DEVICE_NAME};
+Slave_BLE_Manager slave_manager{DEVICE_NAME};
 void setup()
 {
   // put your setup code here, to run once:
